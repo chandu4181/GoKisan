@@ -1,0 +1,577 @@
+/* ===============================
+   GENERAL STYLES
+================================*/
+body {
+  font-family: 'Roboto', sans-serif;
+  margin: 0;
+  padding: 0;
+  line-height: 1.6;
+  background-color: #f0f6f5;
+  color: #333;
+}
+
+h1, h2, h3, h4 {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 700;
+}
+
+a {
+  text-decoration: none;
+  color: #56ab2f;
+}
+
+/* ===============================
+   NAVBAR
+================================*/
+nav {
+  position: sticky;
+  top: 0;
+  background: #fff;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+  z-index: 100;
+}
+
+.nav-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 20px;
+}
+
+.nav-links {
+  list-style: none;
+  display: flex;
+  gap: 20px;
+}
+
+.nav-links li a {
+  padding: 8px 12px;
+  transition: 0.3s;
+}
+
+.nav-links li a:hover {
+  background: #56ab2f;
+  color: white;
+  border-radius: 5px;
+}
+
+#theme-toggle {
+  padding: 5px 12px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  margin-left: 10px;
+  background: #56ab2f;
+  color: white;
+}
+
+/* ===============================
+   HERO SECTION
+================================*/
+#hero {
+  position: relative;
+  height: 80vh;
+  background: url('images/farm-hero.jpg') center/cover no-repeat;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: white;
+  animation: moveBG 15s ease-in-out infinite;
+}
+
+.hero-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+}
+
+.hero-content {
+  position: relative;
+  max-width: 700px;
+}
+
+.hero-content button {
+  margin-top: 20px;
+  padding: 12px 25px;
+  border: none;
+  border-radius: 50px;
+  background: #56ab2f;
+  color: white;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.hero-content button:hover {
+  background: #3e7d20;
+}
+
+/* ===============================
+   SECTIONS
+================================*/
+section {
+  padding: 60px 20px;
+  text-align: center;
+}
+
+section h2 {
+  font-size: 2.5em;
+  margin-bottom: 40px;
+  color: #56ab2f;
+}
+
+/* ===============================
+   CARD STYLES
+================================*/
+.cards,
+.profit-cards,
+.testimonial-cards,
+.stats-cards {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.card,
+.profit-card,
+.testimonial-card,
+.stat-card {
+  background: white;
+  border-radius: 15px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s;
+}
+
+.card:hover,
+.profit-card:hover,
+.testimonial-card:hover,
+.stat-card:hover {
+  transform: translateY(-10px);
+}
+
+.card img,
+.testimonial-card img {
+  width: 100%;
+  border-radius: 15px 15px 0 0;
+}
+
+.card {
+  width: 280px;
+}
+
+.card h3 {
+  margin: 15px 0 10px;
+}
+
+.card p {
+  padding: 0 15px 15px;
+}
+
+/* Profit / Stats */
+.profit-card {
+  width: 200px;
+  padding: 25px 15px;
+}
+
+.profit-card i {
+  color: #56ab2f;
+  margin-bottom: 10px;
+}
+
+.stat-card {
+  width: 200px;
+  padding: 30px 20px;
+  text-align: center;
+}
+
+.stat-card h3 {
+  font-size: 2.5em;
+  color: #56ab2f;
+  margin-bottom: 10px;
+}
+
+/* ===============================
+   TABLES
+================================*/
+.table-container {
+  overflow-x: auto;
+}
+
+table {
+  width: 90%;
+  margin: auto;
+  border-collapse: collapse;
+  background: white;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+}
+
+th, td {
+  padding: 15px;
+  text-align: center;
+  border-bottom: 1px solid #ddd;
+}
+
+th {
+  background-color: #56ab2f;
+  color: white;
+}
+
+/* ===============================
+   FAQ
+================================*/
+.faq-container {
+  max-width: 800px;
+  margin: auto;
+  text-align: left;
+}
+
+.faq-item {
+  background: white;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  padding: 15px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+}
+
+.faq-answer {
+  display: none;
+  padding-top: 10px;
+}
+
+/* ===============================
+   BUTTONS
+================================*/
+section button {
+  margin-top: 20px;
+  padding: 12px 25px;
+  border: none;
+  border-radius: 50px;
+  background: #56ab2f;
+  color: white;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+section button:hover {
+  background: #3e7d20;
+}
+
+/* ===============================
+   FOOTER
+================================*/
+footer {
+  background: #333;
+  color: white;
+  padding: 20px;
+  text-align: center;
+}
+
+/* ===============================
+   DARK MODE
+================================*/
+.dark-mode {
+  background: #121212;
+  color: #f0f0f0;
+}
+
+.dark-mode nav {
+  background: #1f1f1f;
+}
+
+.dark-mode .card,
+.dark-mode .profit-card,
+.dark-mode .testimonial-card,
+.dark-mode .stat-card,
+.dark-mode .faq-item,
+.dark-mode table {
+  background: #1f1f1f;
+  color: #f0f0f0;
+}
+
+.dark-mode th {
+  background-color: #56ab2f;
+  color: white;
+}
+
+/* ===============================
+   LOGIN PAGE
+================================*/
+.login-container {
+  width: 90%;
+  max-width: 400px;
+  margin: 100px auto;
+  padding: 30px;
+  background: white;
+  border-radius: 15px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+  text-align: center;
+}
+
+.login-container h2 {
+  margin-bottom: 20px;
+  color: #56ab2f;
+}
+
+.login-container input {
+  width: 90%;
+  padding: 12px;
+  margin: 10px 0;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+}
+
+.login-container button {
+  width: 95%;
+  padding: 12px;
+  background-color: #56ab2f;
+  color: white;
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+.login-container button:hover {
+  background-color: #3e7d20;
+}
+
+.login-container a {
+  color: #56ab2f;
+  text-decoration: none;
+}
+
+.login-container a:hover {
+  text-decoration: underline;
+}
+
+/* ===============================
+   DASHBOARD
+================================*/
+#dashboard {
+  padding: 60px 20px;
+  text-align: center;
+}
+
+.dashboard-cards {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 30px;
+  margin-top: 20px;
+}
+
+.dashboard-card {
+  background: white;
+  padding: 25px;
+  border-radius: 15px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+  width: 200px;
+  opacity: 0;
+  transform: translateY(30px);
+  transition: all 0.6s ease-out;
+}
+
+.dashboard-card.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.dashboard-card h3 {
+  margin-bottom: 15px;
+  color: #56ab2f;
+}
+
+#logoutBtn {
+  margin-top: 15px;
+  padding: 8px 15px;
+  border: none;
+  border-radius: 8px;
+  background: #56ab2f;
+  color: white;
+  cursor: pointer;
+}
+
+#logoutBtn:hover {
+  background: #3e7d20;
+}
+
+/* ===============================
+   LOGIN OVERLAY
+================================*/
+.login-overlay {
+  display: none;
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0,0,0,0.7);
+  z-index: 9999;
+  justify-content: center;
+  align-items: center;
+}
+
+.overlay-container {
+  width: 90%;
+  max-width: 400px;
+  background: white;
+  padding: 30px;
+  border-radius: 15px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+  text-align: center;
+  position: relative;
+}
+
+.close-btn {
+  position: absolute;
+  top: 15px;
+  right: 20px;
+  font-size: 30px;
+  cursor: pointer;
+  color: #56ab2f;
+}
+
+/* ===============================
+   TESTIMONIAL SLIDER
+================================*/
+.testimonial-cards {
+  display: flex;
+  overflow: hidden;
+  position: relative;
+}
+
+.testimonial-card {
+  min-width: 300px;
+  transition: transform 0.5s ease;
+}
+
+.slider-dots {
+  text-align: center;
+  margin-top: 10px;
+}
+
+.slider-dots span {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin: 0 5px;
+  background: #ddd;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.slider-dots span.active {
+  background: #56ab2f;
+}
+
+/* ===============================
+   FORMS (General + Farmer)
+================================*/
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 400px;
+  margin: 20px auto;
+  padding: 25px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s ease;
+}
+
+form:hover {
+  transform: translateY(-2px);
+}
+
+form label {
+  font-weight: 600;
+  font-size: 15px;
+  color: #333;
+}
+
+form input, form select {
+  padding: 10px 12px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  outline: none;
+  transition: border 0.3s ease;
+}
+
+form input:focus, form select:focus {
+  border-color: #56ab2f;
+}
+
+form button {
+  background: linear-gradient(135deg, #56ab2f, #a8e063);
+  color: white;
+  border: none;
+  padding: 10px;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+form button:hover {
+  background: linear-gradient(135deg, #4ca923, #8fd857);
+  transform: scale(1.02);
+}
+
+/* ===============================
+   FARMER / ASSIGNED MONEY BOX
+================================*/
+.assigned-money {
+  text-align: center;
+  background: #e9ffe9;
+  padding: 20px;
+  border-radius: 12px;
+  margin: 20px auto;
+  max-width: 400px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.assigned-money h3 {
+  color: #2d572c;
+}
+
+/* ===============================
+   RESPONSIVE DESIGN
+================================*/
+@media (max-width: 768px) {
+  .cards,
+  .profit-cards,
+  .testimonial-cards,
+  .stats-cards,
+  .dashboard-cards {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  nav ul {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  #hero {
+    height: 60vh;
+  }
+
+  form, .assigned-money {
+    width: 90%;
+  }
+}
+
+/* ===============================
+   HERO BACKGROUND ANIMATION
+================================*/
+@keyframes moveBG {
+  0% { background-position: center 0; }
+  50% { background-position: center 20px; }
+  100% { background-position: center 0; }
+}

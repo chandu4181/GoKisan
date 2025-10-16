@@ -1,0 +1,324 @@
+/* ============================
+   BASIC UI: scroll, progress, counters, dark mode, smooth scroll
+   ============================ */
+
+
+// progress bar
+window.onscroll = function () {
+  const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+  const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+  const scrolled = (winScroll / height) * 100;
+  const bar = document.getElementById('progressBar');
+  if (bar) bar.style.width = scrolled + "%";
+};
+
+// counters
+const counters = document.querySelectorAll('.counter');
+counters.forEach(counter => {
+  counter.innerText = '0';
+  const update = () => {
+    const target = +counter.getAttribute('data-target');
+    const cur = +counter.innerText;
+    const inc = Math.ceil(target / 200);
+    if (cur < target) {
+      counter.innerText = Math.min(cur + inc, target);
+      setTimeout(update, 12);
+    } else counter.innerText = target.toLocaleString();
+  };
+  update();
+});
+
+// dark mode
+const toggleBtn = document.getElementById('theme-toggle');
+toggleBtn.addEventListener('click', () => {
+  document.body.classList.toggle('dark-mode');
+  toggleBtn.innerText = document.body.classList.contains('dark-mode') ? 'Light Mode' : 'Dark Mode';
+});
+
+/* ============================
+   LOGIN / REGISTER Overlay & AUTH
+   ============================ */
+
+const loginBtn = document.getElementById('loginBtn');
+const loginOverlay = document.getElementById('loginOverlay');
+const closeLogin = document.getElementById('closeLogin');
+const tabLogin = document.getElementById('tab-login');
+const tabRegister = document.getElementById('tab-register');
+const authLogin = document.getElementById('auth-login');
+const authRegister = document.getElementById('auth-register');
+const loginForm = document.getElementById('loginForm');
+const registerForm = document.getElementById('registerForm');
+const loginMessage = document.getElementById('loginMessage');
+const registerMessage = document.getElementById('registerMessage');
+const adminPanelBtn = document.getElementById('adminPanelBtn');
+
+function openLoginOverlay() { loginOverlay.style.display = 'flex'; }
+function closeLoginOverlay() { loginOverlay.style.display = 'none'; }
+
+loginBtn.addEventListener('click', () => { openLoginOverlay(); });
+closeLogin.addEventListener('click', () => closeLoginOverlay());
+loginOverlay.addEventListener('click', e => { if (e.target === loginOverlay) closeLoginOverlay(); });
+
+// tabs
+tabLogin.addEventListener('click', () => { tabLogin.classList.add('active'); tabRegister.classList.remove('active'); authLogin.style.display = 'block'; authRegister.style.display = 'none'; });
+tabRegister.addEventListener('click', () => { tabRegister.classList.add('active'); tabLogin.classList.remove('active'); authRegister.style.display = 'block'; authLogin.style.display = 'none'; });
+
+/* ============================
+   DATA STORAGE (LocalStorage)
+   ============================ */
+function uid() { return 'id_' + Math.random().toString(36).slice(2, 9); }
+
+const defaultAdmin = { username: 'admin', password: 'admin123', role: 'admin', name: 'Government Admin' };
+if (!localStorage.getItem('users')) {
+  localStorage.setItem('users', JSON.stringify([
+    defaultAdmin,
+    { username: 'ramesh', password: '1234', role: 'farmer', name: 'Ramesh' },
+    { username: 'sita', password: 'abcd', role: 'farmer', name: 'Sita' }
+  ]));
+}
+if (!localStorage.getItem('submissions')) localStorage.setItem('submissions', JSON.stringify([]));
+
+function getUsers() { return JSON.parse(localStorage.getItem('users') || '[]'); }
+function setUsers(u) { localStorage.setItem('users', JSON.stringify(u)); }
+function getSubmissions() { return JSON.parse(localStorage.getItem('submissions') || '[]'); }
+function setSubmissions(s) { localStorage.setItem('submissions', JSON.stringify(s)); }
+function setLoggedIn(user) { localStorage.setItem('loggedInUser', JSON.stringify(user)); updateAuthState(); }
+function getLoggedIn() { return JSON.parse(localStorage.getItem('loggedInUser') || 'null'); }
+function logout() { localStorage.removeItem('loggedInUser'); updateAuthState(); }
+
+/* ======== REGISTER ======== */
+registerForm.addEventListener('submit', function (e) {
+  e.preventDefault();
+  const uname = document.getElementById('reg-username').value.trim();
+  const pwd = document.getElementById('reg-password').value.trim();
+  const fullname = document.getElementById('reg-name').value.trim();
+  const phone = document.getElementById('reg-phone').value.trim();
+
+  if (!uname || !pwd || !fullname) { registerMessage.style.color = 'red'; registerMessage.innerText = 'Please fill required fields.'; return; }
+
+  let users = getUsers();
+  if (users.find(u => u.username === uname)) {
+    registerMessage.style.color = 'red'; registerMessage.innerText = 'Username already exists.';
+    return;
+  }
+  const newUser = { username: uname, password: pwd, role: 'farmer', name: fullname, phone: phone };
+  users.push(newUser);
+  setUsers(users);
+  registerMessage.style.color = 'green'; registerMessage.innerText = 'Registration successful. You can now login.';
+  registerForm.reset();
+});
+
+/* ======== LOGIN ======== */
+loginForm.addEventListener('submit', function (e) {
+  e.preventDefault();
+  const uname = document.getElementById('login-username').value.trim();
+  const pwd = document.getElementById('login-password').value.trim();
+  const users = getUsers();
+  const user = users.find(u => u.username === uname && u.password === pwd);
+  if (!user) {
+    loginMessage.style.color = 'red'; loginMessage.innerText = 'Invalid credentials.';
+    return;
+  }
+  setLoggedIn(user);
+  loginMessage.style.color = 'green'; loginMessage.innerText = 'Login successful!';
+  setTimeout(() => { closeLoginOverlay(); loginMessage.innerText = ''; }, 700);
+});
+
+/* ======== UI ELEMENTS ======== */
+const adminSection = document.getElementById('admin-section');
+const dashboardSection = document.getElementById('dashboard-section');
+const dashboardArea = document.querySelector('.dashboard-area');
+const assignedMoneyDiv = document.querySelector('.assigned-money');
+const assignedAmountP = document.getElementById('assignedAmount');
+const approvalStatusP = document.getElementById('approvalStatus');
+const mySubmissionsList = document.getElementById('mySubmissionsList');
+const mySubmissionsCard = document.getElementById('mySubmissionsCard');
+const adminListDiv = document.getElementById('adminList');
+const approvedHistoryDiv = document.createElement('div');
+approvedHistoryDiv.id = "approvedHistory";
+adminSection.appendChild(approvedHistoryDiv);
+
+/* ======== AUTH STATE ======== */
+function updateAuthState() {
+  const user = getLoggedIn();
+  if (user && user.role === 'admin') {
+    loginBtn.innerText = 'Logout';
+    loginBtn.onclick = () => { logout(); };
+    adminPanelBtn.style.display = 'inline-block';
+    adminPanelBtn.onclick = () => { scrollToSection('admin-section'); };
+    adminSection.style.display = 'block';
+    dashboardArea.style.display = 'none';
+    dashboardSection.querySelector('#dashboardMessage').style.display = 'none';
+    renderAdminList();
+  } else if (user && user.role === 'farmer') {
+    loginBtn.innerText = 'Logout';
+    loginBtn.onclick = () => { logout(); };
+    adminPanelBtn.style.display = 'none';
+    adminSection.style.display = 'none';
+    dashboardArea.style.display = 'flex';
+    dashboardSection.querySelector('#dashboardMessage').style.display = 'none';
+    loadFarmerData(user.username);
+  } else {
+    loginBtn.innerText = 'Login';
+    loginBtn.onclick = () => { openLoginOverlay(); };
+    adminPanelBtn.style.display = 'none';
+    adminSection.style.display = 'none';
+    dashboardArea.style.display = 'none';
+    dashboardSection.querySelector('#dashboardMessage').style.display = 'block';
+  }
+}
+updateAuthState();
+
+/* ======== FARM FORM ======== */
+const farmForm = document.getElementById('farmForm');
+const formMessage = document.getElementById('formMessage');
+
+farmForm.addEventListener('submit', function (e) {
+  e.preventDefault();
+  const user = getLoggedIn();
+  if (!user || user.role !== 'farmer') { formMessage.style.color = 'red'; formMessage.innerText = 'Please login as farmer.'; return; }
+
+  const land = parseFloat(document.getElementById('farmland').value);
+  const landType = document.getElementById('landtype').value;
+  const crops = document.getElementById('crops').value.trim();
+  if (!land || !landType || !crops) { formMessage.style.color = 'red'; formMessage.innerText = 'Fill all fields.'; return; }
+
+  let subsidy = Math.round(land * 1000);
+  if (landType === 'Irrigated') subsidy += 500;
+  else if (landType === 'Rainfed') subsidy += 200;
+
+  const submissions = getSubmissions();
+  const submission = {
+    id: uid(),
+    username: user.username,
+    name: user.name || user.username,
+    land,
+    landType,
+    crops,
+    subsidyAssigned: subsidy,
+    approved: false,
+    adminRemarks: '',
+    timestamp: new Date().toISOString()
+  };
+  submissions.push(submission);
+  setSubmissions(submissions);
+
+  formMessage.style.color = 'green';
+  formMessage.innerText = 'Details submitted. Admin will review and approve.';
+  farmForm.reset();
+
+  loadFarmerData(user.username);
+  renderAdminList();
+});
+
+/* ======== FARMER DASHBOARD ======== */
+function loadFarmerData(username) {
+  const submissions = getSubmissions().filter(s => s.username === username);
+  mySubmissionsList.innerHTML = '';
+  if (submissions.length === 0) {
+    mySubmissionsList.innerHTML = '<p class="small">No submissions yet.</p>';
+    mySubmissionsCard.style.display = 'none';
+  } else {
+    mySubmissionsCard.style.display = 'block';
+    submissions.slice().reverse().forEach(s => {
+      const div = document.createElement('div');
+      div.className = 'small';
+      const approvedText = s.approved ? `<strong style="color:green">Approved</strong>` : `<strong style="color:orange">Pending</strong>`;
+      div.innerHTML = `
+        <div><strong>${s.land} acres — ${s.landType}</strong> (${new Date(s.timestamp).toLocaleString()}) ${approvedText}</div>
+        <div>Crops: ${s.crops}</div>
+        <div>Assigned Subsidy: ₹${s.subsidyAssigned} ${s.approved ? '- (Approved)' : ''}</div>
+        <div>Remarks: ${s.adminRemarks || '-'}</div>
+        <hr/>
+      `;
+      mySubmissionsList.appendChild(div);
+    });
+  }
+
+  const approved = submissions.filter(s => s.approved);
+  if (approved.length > 0) {
+    const latest = approved[approved.length - 1];
+    assignedMoneyDiv.style.display = 'block';
+    assignedAmountP.innerText = '₹' + latest.subsidyAssigned;
+    approvalStatusP.innerText = 'Status: Approved on ' + new Date(latest.timestamp).toLocaleDateString();
+    approvalStatusP.style.color = 'green';
+  } else {
+    assignedMoneyDiv.style.display = 'none';
+  }
+}
+
+/* ======== ADMIN PANEL ======== */
+function renderAdminList() {
+  const submissions = getSubmissions().slice().reverse();
+  adminListDiv.innerHTML = '';
+  approvedHistoryDiv.innerHTML = '<h3>✅ Approved History</h3>';
+
+  if (submissions.length === 0) {
+    adminListDiv.innerHTML = '<p class="small">No submissions yet.</p>';
+    return;
+  }
+
+  const approvedSubs = submissions.filter(s => s.approved);
+  const pendingSubs = submissions.filter(s => !s.approved);
+
+  // --- Pending Submissions ---
+  pendingSubs.forEach(s => {
+    const item = document.createElement('div');
+    item.className = 'admin-item';
+    const left = document.createElement('div');
+    left.className = 'meta';
+    left.innerHTML = `<strong>${s.name} (${s.username})</strong>
+                      <div class="small">Land: ${s.land} acres • ${s.landType}</div>
+                      <div class="small">Crops: ${s.crops}</div>
+                      <div class="small">Submitted: ${new Date(s.timestamp).toLocaleString()}</div>
+                      <div class="small">Current assigned: ₹${s.subsidyAssigned}</div>
+                      <div class="small">Remarks: ${s.adminRemarks || '-'}</div>`;
+    const right = document.createElement('div');
+    right.className = 'actions';
+    const input = document.createElement('input');
+    input.type = 'number';
+    input.value = s.subsidyAssigned;
+    const approveBtn = document.createElement('button');
+    approveBtn.textContent = 'Approve';
+    const remarkInput = document.createElement('input');
+    remarkInput.type = 'text';
+    remarkInput.placeholder = 'Remarks';
+
+    approveBtn.addEventListener('click', () => {
+      const submissions = getSubmissions();
+      const idx = submissions.findIndex(x => x.id === s.id);
+      if (idx === -1) return;
+      submissions[idx].approved = true;
+      submissions[idx].adminRemarks = remarkInput.value;
+      submissions[idx].timestamp = new Date().toISOString();
+      setSubmissions(submissions);
+      renderAdminList();
+    });
+
+    right.appendChild(input);
+    right.appendChild(remarkInput);
+    right.appendChild(approveBtn);
+    item.appendChild(left);
+    item.appendChild(right);
+    adminListDiv.appendChild(item);
+  });
+
+  // --- Approved History ---
+  if (approvedSubs.length > 0) {
+    approvedSubs.forEach(s => {
+      const div = document.createElement('div');
+      div.className = 'approved-item';
+      div.innerHTML = `
+        <strong>${s.name}</strong> (${s.username}) — ₹${s.subsidyAssigned}
+        <br><small>${new Date(s.timestamp).toLocaleString()}</small>
+        <br><span style="color:green">Approved</span> | Remarks: ${s.adminRemarks || '-'}
+        <hr>
+      `;
+      approvedHistoryDiv.appendChild(div);
+    });
+  } else {
+    approvedHistoryDiv.innerHTML += '<p class="small">No approved submissions yet.</p>';
+  }
+}
+
+updateAuthState();
