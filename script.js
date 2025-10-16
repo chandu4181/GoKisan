@@ -399,6 +399,8 @@ function renderAdminPanel() {
 function approveFarmer(index) {
   const data = JSON.parse(localStorage.getItem('submissions') || '[]');
   data[index].status = 'Approved';
+  data[index].approved = true;             // <--- ADD THIS
+  data[index].timestamp = new Date().toISOString();
   localStorage.setItem('submissions', JSON.stringify(data));
   renderAdminPanel();
   updateFarmerDashboard();
@@ -407,10 +409,13 @@ function approveFarmer(index) {
 function rejectFarmer(index) {
   const data = JSON.parse(localStorage.getItem('submissions') || '[]');
   data[index].status = 'Rejected';
+  data[index].approved = false;            // <--- ADD THIS
+  data[index].timestamp = new Date().toISOString();
   localStorage.setItem('submissions', JSON.stringify(data));
   renderAdminPanel();
   updateFarmerDashboard();
 }
+
 
 // --- Pay Salary function
 function paySalary(index) {
