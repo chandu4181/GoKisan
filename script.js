@@ -478,7 +478,20 @@ updateFarmerDashboard();
 // =====================
 
 function loadUpdates() {
-  const user = localStorage.getItem('loggedInUser');
+  const userObj = JSON.parse(localStorage.getItem('loggedInUser') || 'null');
+if (!userObj) {
+  alert('❌ Please log in first to post updates.');
+  return;
+}
+
+const updates = JSON.parse(localStorage.getItem('cropUpdates') || '[]');
+updates.push({
+  username: userObj.username, // only store the username
+  message,
+  image: imageInput.files.length ? reader.result : null,
+  date: new Date().toLocaleString()
+});
+
   const updatesList = document.getElementById('updatesList');
   if (!updatesList) return;
 
@@ -586,3 +599,88 @@ closeLogin.addEventListener('click', () => {
 loginOverlay.addEventListener('click', e => {
   if (e.target === loginOverlay) loginOverlay.style.display = 'none';
 });
+/* =====================
+   FARMER TESTIMONIALS SYSTEM
+===================== */
+
+function checkLoginForTestimonial() {
+  const testimonialSection = document.getElementById('testimonials');
+  if (!testimonialSection) return;
+
+  const user = JSON.parse(localStorage.getItem('loggedInUser') || 'null');
+
+  testimonialSection.innerHTML = `
+    <h2>👩‍🌾 Farmer Testimonials</h2>
+    <div id="testimonialList"></div>
+  `;
+
+  // Load existing testimonials
+  loadTestimonials();
+
+  // If user logged in, show form
+  if (user && user.role === 'farmer') {
+    const formHTML = `
+      <form id="testimonialForm" class="testimonial-form" style="margin-top:20px;">
+        <h3>Share Your Experience</h3>
+        <input type="text" id="farmerName" value="${user.name || user.username}" placeholder="Your Name" required>
+        <textarea id="farmerMessage" placeholder="Your Experience" required></textarea>
+        <input type="file" id="farmerImage" accept="image/*">
+        <button type="submit">Add Testimonial</button>
+      </form>
+    `;
+    testimonialSection.insertAdjacentHTML('beforeend', formHTML);
+    document.getElementById('testimonialForm').addEventListener('submit', saveTestimonial);
+  } else {
+    testimonialSection.insertAdjacentHTML('beforeend', `<p style="color:gray;">Login to share your experience!</p>`);
+  }
+}
+
+function loadTestimonials() {
+  const testimonials = JSON.parse(localStorage.getItem('testimonials') || '[]');
+  const list = document.getElementById('testimonialList');
+  if (!list) return;
+  list.innerHTML = '';
+
+  if (testimonials.length === 0) {
+    list.innerHTML = '<p>No testimonials yet.</p>';
+    return;
+  }
+
+  testimonials.slice().reverse().forEach(t => {
+    list.innerHTML += `
+      <div class="testimonial-card" style="border:1px solid #ccc; padding:10px; margin:10px 0; border-radius:5px;">
+        ${t.image ? `<img src="${t.image}" alt="photo" style="width:80px;height:80px;border-radius:50%;object-fit:cover;">` : ''}
+        <p><strong>${t.name}</strong></p>
+        <p>${t.message}</p>
+      </div>
+    `;
+  });
+}
+
+function saveTestimonial(e) {
+  e.preventDefault();
+  const name = document.getElementById('farmerName').value.trim();
+  const message = document.getElementById('farmerMessage').value.trim();
+  const imageInput = document.getElementById('farmerImage');
+  const reader = new FileReader();
+
+  reader.onload = function() {
+    const testimonials = JSON.parse(localStorage.getItem('testimonials') || '[]');
+    testimonials.push({
+      name,
+      message,
+      image: imageInput.files.length ? reader.result : null,
+      date: new Date().toLocaleString()
+    });
+    localStorage.setItem('testimonials', JSON.stringify(testimonials));
+    document.getElementById('testimonialForm').reset();
+    loadTestimonials();
+  };
+
+  if (imageInput.files.length) reader.readAsDataURL(imageInput.files[0]);
+  else reader.onload();
+}
+
+// Run testimonials on page load
+window.addEventListener('load', checkLoginForTestimonial);
+

@@ -23,7 +23,10 @@
       <li><a href="#salary">Salary</a></li>
       <li><a href="#profit">Profit</a></li>
       <li><a href="#stats">Stats</a></li>
-      <li><a href="#testimonial">Testimonials</a></li>
+        <li><a href="#dashboard-section">Farmer Dashboard</a></li>
+  <li><a href="#crop-updates-section">Crop Growth Updates</a></li>
+
+      
       
       
     </ul>
@@ -45,6 +48,8 @@
     <p>Register your land & crops — get government subsidies & profit sharing assigned by admin.</p>
     </div>
 </header>
+
+
 
 <!-- Investment -->
 <section id="investment">
@@ -90,12 +95,7 @@
   </div>
 </section>
 
-<!-- Testimonials -->
-<section id="testimonial">
-  <h2>Testimonials</h2>
-  <div class="testimonial-cards">
-      </div>
-</section>
+
 
 
 
@@ -181,8 +181,9 @@
   </div>
 </section>
 <!-- Updates Column -->
-<div class="admin-updates" style="flex:1; min-width:300px;">
-  <h3>🌱 Crop Growth Updates</h3>
+
+<div id="crop-updates-section" class="admin-updates" style="flex:3; min-width:100px;">
+  <h1>🌱 Crop Growth Updates</h1>
   <div id="adminUpdatesList"></div>
 </div>
 
@@ -245,95 +246,9 @@
 </body>
 </html>
 <script>
-// =====================
-// TESTIMONIAL SYSTEM
-// =====================
 
-// Elements
-const testimonialSection = document.getElementById('testimonial');
-const testimonialList = document.createElement('div');
-testimonialList.id = 'testimonialList';
-testimonialList.classList.add('testimonial-cards');
-testimonialSection.appendChild(testimonialList);
 
-// Only show testimonial form if logged in
-function checkLoginForTestimonial() {
-  const user = localStorage.getItem('loggedInUser');
-  if (user) {
-    if (!document.getElementById('testimonialForm')) {
-      const formHTML = `
-        <form id="testimonialForm" class="testimonial-form" enctype="multipart/form-data" style="margin-top:20px;">
-          <h3>Share Your Experience</h3>
-          <input type="text" id="farmerName" placeholder="Your Name" required>
-          <textarea id="farmerMessage" placeholder="Your Experience" required></textarea>
-          <input type="file" id="farmerImage" accept="image/*">
-          <button type="submit">Add Testimonial</button>
-        </form>
-      `;
-      testimonialSection.insertAdjacentHTML('beforeend', formHTML);
-      document.getElementById('testimonialForm').addEventListener('submit', saveTestimonial);
-    }
-  }
-}
 
-// Save testimonial to localStorage
-function saveTestimonial(e) {
-  e.preventDefault();
-  const name = document.getElementById('farmerName').value;
-  const message = document.getElementById('farmerMessage').value;
-  const imageInput = document.getElementById('farmerImage');
-  
-  const reader = new FileReader();
-  reader.onload = function() {
-    const testimonials = JSON.parse(localStorage.getItem('testimonials') || '[]');
-    testimonials.push({
-      name,
-      message,
-      image: imageInput.files.length ? reader.result : null,
-      date: new Date().toLocaleDateString()
-    });
-    localStorage.setItem('testimonials', JSON.stringify(testimonials));
-    displayTestimonials();
-    document.getElementById('testimonialForm').reset();
-    alert('✅ Testimonial added successfully!');
-  };
-
-  if (imageInput.files.length) {
-    reader.readAsDataURL(imageInput.files[0]);
-  } else {
-    reader.onload(); // No image
-  }
-}
-
-// Display testimonials
-function displayTestimonials() {
-  const testimonials = JSON.parse(localStorage.getItem('testimonials') || '[]');
-  testimonialList.innerHTML = '';
-  if (testimonials.length === 0) {
-    testimonialList.innerHTML = '<p>No testimonials yet. Be the first to share!</p>';
-  } else {
-    testimonials.forEach(t => {
-      testimonialList.innerHTML += `
-        <div class="testimonial-card">
-          ${t.image ? `<img src="${t.image}" alt="${t.name}">` : ''}
-          <p>"${t.message}"</p>
-          <h4>- ${t.name}</h4>
-          <small>${t.date}</small>
-        </div>
-      `;
-    });
-  }
-}
-
-// Run on page load
-displayTestimonials();
-checkLoginForTestimonial();
-
-// Optional: recheck after login (in case you log in later)
-window.addEventListener('storage', () => {
-  displayTestimonials();
-  checkLoginForTestimonial();
-});
 </script>
 <script>
 // =====================
